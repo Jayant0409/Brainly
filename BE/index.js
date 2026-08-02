@@ -17,7 +17,10 @@ const port = process.env.PORT || 5000
 app.use(express.json())
 app.use(cookieParser())
 
-const allowedOrigins = ['http://localhost:5173']
+const allowedOrigins = [
+    "http://localhost:5173",
+  "https://your-frontend-name.onrender.com"   
+]
 
 app.use(cors({origin:  allowedOrigins, credentials: true}))
 
@@ -26,4 +29,7 @@ app.use("/api/v1", contentRouter)
 app.use("/api/v1", LinkRouter)
 app.use("/api/v1", userRouter)
 
-app.listen(port, ()=> console.log(`Server started on Port ${port}`))
+app.listen(port, ()=> {
+    console.log(`Server started on Port ${port}`)
+    
+})
