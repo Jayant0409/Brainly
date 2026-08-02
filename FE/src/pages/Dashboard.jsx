@@ -101,24 +101,32 @@ function Dashboard() {
 
       </div>
 
-        {/* Content Cards */}
-        <div className="flex gap-4 flex-wrap items-start">
+<div className="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-4">
 
-          {/* {filteredContent.map(item => (
-  <Card key={item._id} data={item} />
-))} */}
+  {!contents ? (
+    <p>No content found or loading...</p>
+  ) : filteredContent.length > 0 ? (
+    filteredContent.map(({ type, link, title, _id, notes, createdAt }) => (
+      <div
+        key={_id}
+        className="mb-4 break-inside-avoid-column"
+      >
+        <Cards
+          contentId={_id}
+          type={type}
+          link={link}
+          title={title}
+          notes={notes}
+          onDelete={refresh}
+          createdAt={createdAt}
+        />
+      </div>
+    ))
+  ) : (
+    <p className="text-gray-600">No content found ?</p>
+  )}
 
-{ !contents ?  (
-  <p>No content found or loading...</p>
-) : filteredContent.length > 0 ? (
-  filteredContent.map(({ type, link, title, _id, notes, createdAt }) => (
-    <Cards key={_id} contentId={_id} type={type} link={link} title={title} notes={notes}  onDelete={refresh} createdAt = {createdAt} />
-  ))
-) : ( 
-  <p className="text-gray-600">No content found ?</p>
-)}
-
-        </div>
+</div>
 
       </div>
 

@@ -87,7 +87,7 @@ return (
         )}
 
         {type === "Notes" && (
-          <div className="text-left text-gray-700 overflow-auto h-full">
+            <div className="text-left text-gray-700 overflow-auto h-full whitespace-pre-wrap break-words">
             
             {notes}
     
