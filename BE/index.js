@@ -19,10 +19,19 @@ app.use(cookieParser())
 
 const allowedOrigins = [
     "http://localhost:5173",
-  "https://your-frontend-name.onrender.com"   
+  "https://brainly-1-spcw.onrender.com"   
 ]
 
-app.use(cors({origin:  allowedOrigins, credentials: true}))
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+  credentials: true,
+}));
 
 app.use("/api/v1", authRouter)
 app.use("/api/v1", contentRouter)
@@ -31,5 +40,5 @@ app.use("/api/v1", userRouter)
 
 app.listen(port, ()=> {
     console.log(`Server started on Port ${port}`)
-    
+
 })
