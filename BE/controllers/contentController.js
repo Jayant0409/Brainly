@@ -3,13 +3,13 @@ import ContentModel from "../models/contentModel.js";   // Mongoose content mode
 
 
 
-
+// ========================= Create Content =========================
 export const content = async (req, res) => {
   try {
-    // Destructure data from body
-    const { title, link, fileUrl, notes, type, isPublic, tags } = req.body;
+    // Get data from request body
+    const { title, link, fileUrl, notes, type } = req.body;
 
-    // -------- Basic validation --------
+    // -------- Basic Validation --------
     if (!title || !type) {
       return res.status(400).json({
         success: false,
@@ -17,41 +17,76 @@ export const content = async (req, res) => {
       });
     }
 
+    // Notes are required if type is "note"
     if (type === "note" && !notes) {
-     return res.status(400).json({
-    success: false,
-    message: "Notes content required",
-  });
-} 
-
-    // Ensure at least ONE content source exists
-    if (!link && !fileUrl && !notes) {
       return res.status(400).json({
         success: false,
-        message: "Provide link, fileUrl, or notes",
+        message: "Notes content is required",
       });
     }
 
-    // -------- Create content --------
+    // At least one content source must exist
+
+    if (!link && !fileUrl && !notes) {
+      return res.status(400).json({
+        success: false,
+        message: "Provide a link, file URL, or notes",
+      });
+    }
+            // ----- works same to check type and link ------ 
+//     if (
+//     ["youtube", "twitter", "article", "image", "document"].includes(type)
+//     && !link
+// ) {
+//     return res.status(400).json({
+//         success: false,
+//         message: "Link is required"
+//     });
+//}
+
+    // -------- Create Content --------
     const newContent = await ContentModel.create({
       title,
       link: link || "",
       fileUrl: fileUrl || "",
       notes: notes || "",
       type,
-      isPublic: isPublic,
-      userId: req.user.id,          // from auth middleware
-      tags: tags || []             // optional
+      userId: req.user.id,
     });
 
     return res.status(201).json({
       success: true,
       message: "Content added successfully",
-      data: newContent
+      data: newContent,
     });
 
   } catch (error) {
-    console.error("Content creation error:", error.message)
+    console.error("Content creation error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+// ========================= Get Content =========================
+export const getcontent = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const content = await ContentModel.find({ userId })
+      .populate("userId", "username")
+      .sort({ createdAt: -1 });
+
+    return res.json({
+      success: true,
+      content,
+    });
+
+  } catch (error) {
+    console.error("Get content error:", error);
 
     return res.status(500).json({
       success: false,
@@ -62,35 +97,13 @@ export const content = async (req, res) => {
 
 
 
-export const getcontent = async (req, res) => {
-  try {
-    const userId = req.user.id;
-
-    const content = await ContentModel.find({ userId })
-      .populate("userId", "username")   // get only username
-      .sort({ createdAt: -1 });         // newest first
-
-    res.json({
-      success: true,
-      content
-    });
-
-  } catch (error) {
-    res.json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-
+// ========================= Delete Content =========================
 
 export const deleteContent = async (req, res) => {
   try {
-    const { contentId } = req.params;   // or req.params.contentId
-                                      //  const { id } = req.params;
+    const { contentId } = req.params;
 
-    // -------- Validate input --------
+    // Validate Content ID
     if (!contentId) {
       return res.status(400).json({
         success: false,
@@ -98,13 +111,12 @@ export const deleteContent = async (req, res) => {
       });
     }
 
-    // -------- Delete only if belongs to logged-in user --------
+    // Delete only logged-in user's content
     const result = await ContentModel.deleteOne({
       _id: contentId,
       userId: req.user.id,
     });
 
-    // -------- Check if anything deleted --------
     if (result.deletedCount === 0) {
       return res.status(404).json({
         success: false,
@@ -117,15 +129,22 @@ export const deleteContent = async (req, res) => {
       message: "Content deleted successfully",
     });
 
-  } catch (e) {
-    console.log("this is the error of DeleteContent :", e.message);
+  } catch (error) {
+    console.error("Delete content error:", error);
 
     return res.status(500).json({
       success: false,
-      message: e.message,
+      message: error.message,
     });
   }
 };
+
+
+
+
+
+
+
 
 
 // const notes = async (req, res)=>{

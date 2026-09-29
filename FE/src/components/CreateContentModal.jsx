@@ -1,14 +1,15 @@
 import { useContext, useRef, useState } from "react";
 import axios from "axios";
+import { toast } from "react-toastify";
 import Button from "./Button";
 import { Input } from "./Input";
 import { CrossIcons } from "../icons/CrossIcons";
 import { AppContext } from "../context/AppContext";
 
 const ContentType = {
-  Youtube: "Youtube",
-  Twitter: "Twitter",
-  Note: "Notes"
+  Youtube: "youtube",
+  Twitter: "twitter",
+  Note: "notes"
 };
 
 export function CreateContentModal({ open, onClose }) {
@@ -22,133 +23,162 @@ export function CreateContentModal({ open, onClose }) {
   const noteRef = useRef(null);
 
   async function addContent() {
-
     const title = titleRef.current?.value;
     const link = linkRef.current?.value;
     const notes = noteRef.current?.value;
 
     if (!title) {
-      console.log("i am the error of Create content modal title")
-      alert("Title is required");
+      toast.error("Title is required");
       return;
     }
 
-      if (type == ContentType.Note && !notes) {
-      console.log("i am the error of Create content modal Note")
-      alert("Notes are required");
+    if (type === ContentType.Note && !notes) {
+      toast.error("Notes are required");
       return;
     }
 
-      if (type !== ContentType.Note && !link) {
-      console.log("i am the error of Create content modal Link")
-      alert("Link is required");
+    if (type !== ContentType.Note && !link) {
+      toast.error("Link is required");
       return;
     }
-
 
     const payload = {
       title,
       type
-    }
+    };
 
-    if(type === ContentType.Note) {
+    if (type === ContentType.Note) {
       payload.notes = notes;
     } else {
       payload.link = link;
     }
 
-
     try {
-
-      await axios.post(
+      const response = await axios.post(
         `${backendUrl}/api/v1/content`,
-          payload,
+        payload,
         {
           withCredentials: true
         }
       );
 
-      // Clear inputs (optional but good UX)
-    titleRef.current.value = "";
-    if (type === ContentType.Note) {
-      noteRef.current.value = "";
-    } else {
-      linkRef.current.value = "";
-    }
+      if (response.data.success) {
+        toast.success(response.data.message || "Content added successfully");
+      }
+
+      // Clear inputs
+      if (titleRef.current) titleRef.current.value = "";
+      if (type === ContentType.Note && noteRef.current) {
+        noteRef.current.value = "";
+      } else if (linkRef.current) {
+        linkRef.current.value = "";
+      }
 
       onClose();
-
     } catch (error) {
-       console.log("i am the error of Create content modal EXCEPTION")
-      console.error("Failed to add content");
+      toast.error(error.response?.data?.message || "Failed to add content");
     }
   }
 
   if (!open) return null;
 
   return (
-    <div className="w-screen h-screen bg-black/50 fixed left-0 top-0 flex justify-center items-center">
-
-      <div className="bg-white p-6 rounded-xl w-96">
-
-        {/* Close button */}
-        <div className="flex justify-end">
-          <div onClick={onClose} className="cursor-pointer hover:shadow">
+    <div className="w-screen h-screen bg-slate-900/60 backdrop-blur-xs fixed left-0 top-0 flex justify-center items-center z-50 p-4">
+      <div className="bg-white p-6 md:p-8 rounded-3xl w-full max-w-md shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-200">
+        
+        {/* Header & Close button */}
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-bold text-gray-900">Add New Content</h2>
+          <button
+            onClick={onClose}
+            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition cursor-pointer"
+          >
             <CrossIcons />
-          </div>
+          </button>
         </div>
-
-
-        <div className="flex justify-center text-xl font-medium"> Add your new Content </div>
-
 
         {/* Type selection */}
-        <div className="mt-3">
-          <h2 className="font-semibold">Type</h2>
+        <div className="mb-5">
+          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+            Content Type
+          </label>
 
-          <div className="flex gap-3 mt-1">
-            <Button
-              text="Youtube"
-              variant={type === ContentType.Youtube ? "primary" : "secondary"}
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
               onClick={() => setType(ContentType.Youtube)}
-            />
+              className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                type === ContentType.Youtube
+                  ? "bg-red-50 text-red-600 border border-red-200 shadow-xs"
+                  : "bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100"
+              }`}
+            >
+              <span>▶</span> Youtube
+            </button>
 
-            <Button
-              text="Twitter"
-              variant={type === ContentType.Twitter ? "primary" : "secondary"}
+            <button
+              type="button"
               onClick={() => setType(ContentType.Twitter)}
-            />
+              className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                type === ContentType.Twitter
+                  ? "bg-sky-50 text-sky-600 border border-sky-200 shadow-xs"
+                  : "bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100"
+              }`}
+            >
+              <span>🐦</span> Twitter
+            </button>
 
-            <Button
-              text="Notes"
-              variant = {type === ContentType.Note ? "primary" : "secondary"}
-              onClick = {()=> setType(ContentType.Note)}
-              />
-
+            <button
+              type="button"
+              onClick={() => setType(ContentType.Note)}
+              className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                type === ContentType.Note
+                  ? "bg-amber-50 text-amber-600 border border-amber-200 shadow-xs"
+                  : "bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100"
+              }`}
+            >
+              <span>📝</span> Notes
+            </button>
           </div>
         </div>
 
-
         {/* Inputs */}
-        <div className="flex flex-col gap-3 mt-4">
-          <Input ref={titleRef} placeholder="Title" />
+        <div className="space-y-4 mb-6">
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+              Title
+            </label>
+            <Input ref={titleRef} placeholder="Enter a descriptive title..." />
+          </div>
 
-          {type === ContentType.Note ? ( 
-            <textarea ref={noteRef} 
-            placeholder="Write your note here..." 
-            className="border border-gray-300 rounded-md p-2 h-32 resize-none" />
-            ) : (
-
-              <Input ref={linkRef} placeholder="Link" />
-
-            ) }
-
-         
+          {type === ContentType.Note ? (
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                Notes
+              </label>
+              <textarea
+                ref={noteRef}
+                placeholder="Write your detailed note here..."
+                className="w-full border border-gray-200 rounded-xl p-3 text-sm text-gray-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 h-32 resize-none placeholder:text-gray-400 bg-white"
+              />
+            </div>
+          ) : (
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                URL Link
+              </label>
+              <Input ref={linkRef} placeholder="Paste link URL (e.g. https://...)" />
+            </div>
+          )}
         </div>
 
-       
-        {/* Submit */}
-        <div className="flex justify-center mt-5">
+        {/* Action Buttons */}
+        <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
+          <Button
+            onClick={onClose}
+            variant="outline"
+            text="Cancel"
+          />
           <Button
             onClick={addContent}
             variant="primary"
@@ -157,7 +187,6 @@ export function CreateContentModal({ open, onClose }) {
         </div>
 
       </div>
-
     </div>
   );
 }

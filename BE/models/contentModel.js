@@ -1,18 +1,5 @@
-import { model, Schema } from "mongoose"
+import {  Schema } from "mongoose"
 import  mongoose  from "mongoose";
-
-// let ContentSchema = new Schema({
-//     title:  String,
-//     link:  String,
-//     type: String,
-//     tags: [{type: mongoose.Types.ObjectId, ref: 'Tag' }],            // review what are the tags
-//     userId: {type: mongoose.Types.ObjectId, ref: 'User', required: true}
-
-// })
-
-//  const ContentModel =  mongoose.models.Content || mongoose.model("Content",ContentSchema)
-
-// export default ContentModel;
 
 
 
@@ -32,16 +19,10 @@ type: {
   type: String,
   required: true,                // e.g. "video", "article", "tweet"
   enum: {                        // optional but good
-    values: ["video", "article", "image", "tweet", "Twitter", "Youtube", "Note", "Notes", "document"],              
+    values: ["video", "article", "image", "tweet", "twitter", "youtube", "note", "notes", "document"],              
     message: "{VALUE} is not a valid content type"
   }
 },
-
- isPublic: {
-  type: Boolean,
-  default: true
-},
-
 
   notes: {
     type: String,          // Text note / markdown / long content
@@ -53,12 +34,6 @@ type: {
   match: [/^https?:\/\/.+\..+/, "Please use valid URL"],
   required: false
 },
-
-
-  tags: [{
-    type: mongoose.Types.ObjectId,
-    ref: "Tag"
-  }],                         // not required (content can exist without tags)
 
   userId: {
     type: mongoose.Types.ObjectId,

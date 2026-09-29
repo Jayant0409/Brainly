@@ -27,7 +27,8 @@ import express from "express";
   }
   catch(error){
      
-    console.log("this is the error of UserData or Usercontroller route")
+console.error("Get user data error:", error );
+
     return res.status(500).json({
       success: false,
       message: error.message,

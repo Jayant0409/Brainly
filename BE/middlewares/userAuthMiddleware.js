@@ -14,7 +14,7 @@ const userAuth = async (req , res , next)=>{
       
         const decodeToken = jwt.verify(token, process.env.JWT_SECRET) 
 
-        if(decodeToken.id){
+        if(decodeToken?.id){
             // req.body.userId = decodeToken.id
              req.user = {
       id: decodeToken.id,
@@ -32,7 +32,7 @@ const userAuth = async (req , res , next)=>{
      }
   
        catch(error){
-         console.log("I am the error of Middleware ");
+console.error("Authentication middleware error:", error);
     return res.json({
       success: false,
       message: error.message

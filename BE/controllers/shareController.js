@@ -1,153 +1,132 @@
 import ContentModel from "../models/contentModel.js";
-import LinkModel from "../models/linkModel.js";   // Mongoose model for storing share links
+import LinkModel from "../models/linkModel.js";
 import userModel from "../models/userModel.js";
 
+// ========================= Generate Random Share Hash =========================
+function generateHash(length) {
+  const characters =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-// ======================= SHARE / UNSHARE LINK =======================
+  let hash = "";
+
+  for (let i = 0; i < length; i++) {
+    hash += characters.charAt(
+      Math.floor(Math.random() * characters.length)
+    );
+  }
+
+  return hash;
+}
+
+// ========================= Share / Unshare Brain =========================
 export const shareLink = async (req, res) => {
   try {
-
-    // 'share' decides whether user wants to ENABLE or DISABLE sharing
-    // share = true  → generate / get share link
-    // share = false → remove share link
     const { share } = req.body;
 
+    // Validate request
+    if (typeof share !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "Share must be true or false",
+      });
+    }
 
-    // ======================= ENABLE SHARING =======================
+    // ================= Enable Sharing =================
     if (share) {
-
       // Check if user already has a share link
-      // (Because userId is unique → only one link per user)
       const existingLink = await LinkModel.findOne({
-        userId: req.user.id
+        userId: req.user.id,
       });
 
-      // If link already exists → return same hash (no new link created)
+      // Return existing link
       if (existingLink) {
-        return res.json({ hash: existingLink.hash });
+        return res.json({
+          success: true,
+          hash: existingLink.hash,
+        });
       }
 
-      // If no link exists → create a new share link
+      // Create new share link
       const newLink = await LinkModel.create({
-        userId: req.user.id,    // Owner of this share link
-        hash: random(10),        // Generate random string (used in URL)
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
-      });
-
-      // Send generated hash back to frontend
-      // Frontend will use it like:  yourapp.com/share/<hash>
-      return res.json({ hash: newLink.hash });
-    } 
-
-
-    // ======================= DISABLE SHARING =======================
-    else {
-
-      // Delete share link of this user → public link becomes invalid
-      await LinkModel.deleteOne({
-        userId: req.user.id
+        userId: req.user.id,
+        hash: generateHash(10),
       });
 
       return res.json({
         success: true,
-        message: "Share link removed"
+        hash: newLink.hash,
       });
-    }
+    } 
+    
+    // ================= Disable Sharing =================
+    await LinkModel.deleteOne({
+      userId: req.user.id,
+    });
 
-  } 
-  catch (error) {
+    return res.json({
+      success: true,
+      message: "Share link removed successfully",
+    });
 
-    // If any error occurs → send server error response
+  }  catch (error) {
+    console.error("Share link error:", error);
+
     return res.status(500).json({
       success: false,
-      message: error.message
-    });
+      message: error.message,
+    });  
   }
 };
 
-
- function random(len){
-    let options = "dskjfhnbvmbfsdmfbvbdks12345"
-    let length = options.length
-    let ans = ""
-
-    for (let i = 0; i < len; i++) {
-        ans += options[Math.floor(Math.random() * length)];
-        
-    }
-    return ans
-}
-
-export default random
-
-
+// ========================= View Shared Brain =========================
 export const sharedContent = async (req, res) => {
   try {
-    // Get hash from URL
-    const hash = req.params.shareLink;
+    const { shareLink } = req.params;
 
-    // Find share link in DB
-    const link = await LinkModel.findOne({ hash });
+    // Find share link
+    const link = await LinkModel.findOne({
+      hash: shareLink,
+    });
 
-    // If hash invalid → link not found
     if (!link) {
       return res.status(404).json({
         success: false,
-        message: "Invalid or expired share link"
+        message: "Invalid share link",
       });
     }
-
-    
-    // ---------- Check expiry ----------
-    if (link.expiresAt && link.expiresAt < new Date()) {
-      return res.status(410).json({
-        success: false,
-        message: "Share link expired"
-      });
-    }
-
-
-    // ---------- Increase view counter ----------
-    link.views += 1;
-    await link.save();
-
-
-
-    // Get only public content of that user
-    const content = await ContentModel.find({
-      userId: link.userId,
-      isPublic: true
-    }).sort({ createdAt: -1 });
 
     // Get user details
-    const user = await userModel.findById(link.userId);
+    const user = await userModel
+      .findById(link.userId)
+      .select("username");
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "User not found",
       });
     }
 
-    // Send public content
-    res.json({
+    // Get all content of that user
+    const content = await ContentModel.find({
+      userId: link.userId,
+    }).sort({ createdAt: -1 });
+
+    return res.json({
       success: true,
       username: user.username,
-       views: link.views,
-      content
+      content,
     });
 
   } catch (error) {
-console.log("this is the error from shared content")
-    res.status(500).json({
+    console.error("Shared content error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
-
-
-
 
 
 

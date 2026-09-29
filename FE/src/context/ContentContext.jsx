@@ -12,7 +12,7 @@ export function ContentProvider({ children }) {
   async function refresh() {
     try {
       const response = await axios.get(
-        `${BACKEND_URL}/api/v1/get-Content`,
+        `${BACKEND_URL}/api/v1/get-content`,
         {
           withCredentials: true // sends cookies automatically
         }

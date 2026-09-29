@@ -8,7 +8,7 @@ const contentRouter = express.Router();
 
 
 contentRouter.post("/content", userAuth, content)
-contentRouter.get("/get-Content",userAuth, getcontent)
+contentRouter.get("/get-content",userAuth, getcontent)
 contentRouter.delete("/delete/:contentId",userAuth, deleteContent)
 
 export default contentRouter;

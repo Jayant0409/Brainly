@@ -1,11 +1,13 @@
 import userAuth from "../middlewares/userAuthMiddleware.js";
-import express from "express"
+import express from "express";
 import { sharedContent, shareLink } from "../controllers/shareController.js";
-
 
 const LinkRouter = express.Router();
 
-LinkRouter.post("/brain/share", userAuth, shareLink)
-LinkRouter.get("/brain/:shareLink", userAuth, sharedContent)
+// Create or update share link (Login Required)
+LinkRouter.post("/brain/share", userAuth, shareLink);
 
-export default LinkRouter
+// View shared content (Public)
+LinkRouter.get("/brain/:shareLink", sharedContent);
+
+export default LinkRouter;

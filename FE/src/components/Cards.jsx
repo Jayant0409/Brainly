@@ -1,6 +1,7 @@
 
 import { useContext } from "react";
 import axios from "axios";
+import { toast } from "react-toastify";
 import { Tweet } from 'react-tweet';
 
 import { AppContext } from "../context/AppContext";
@@ -11,62 +12,95 @@ import twitterLogo from "../assets/twitter.png";
 import { ShareIcons } from "../icons/ShareIcons";
 import { DeleteIcon } from "../icons/DeleteIcon";
 
-export function Cards({ link, title, notes, type, contentId, onDelete, createdAt }) {
+export function Cards({ link, title, notes, type, contentId, onDelete, createdAt, isShared=false }) {
 
   const { backendUrl } = useContext(AppContext);
 
   async function deleteContent() {
     try {
-      await axios.delete(`${backendUrl}/api/v1/delete/${contentId}`, {
+      const response = await axios.delete(`${backendUrl}/api/v1/delete/${contentId}`, {
         withCredentials: true
       });
 
-     onDelete();
+      if (response.data.success) {
+        toast.success(response.data.message || "Content deleted successfully");
+        onDelete();
+      } else {
+        toast.error(response.data.message || "Failed to delete content");
+      }
     } catch (err) {
-      console.log("Delete failed");
+      console.log("Delete failed", err);
+      toast.error(err.response?.data?.message || "Failed to delete content");
     }
   }
 
-  // Choose icon based on content type
-  const getIcon = () => {
-    if (type === "Youtube") return youtubeLogo;
-    if (type === "Twitter") return twitterLogo;
-    return null;
+  // Choose badge color based on content type
+  const getTypeBadge = () => {
+    if (type === "Youtube" || type === "youtube") {
+      return (
+        <span className="px-2.5 py-1 bg-red-50 text-red-600 rounded-full text-xs font-semibold border border-red-100 flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span> Youtube
+        </span>
+      );
+    }
+    if (type === "Twitter" || type === "twitter") {
+      return (
+        <span className="px-2.5 py-1 bg-sky-50 text-sky-600 rounded-full text-xs font-semibold border border-sky-100 flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-sky-500"></span> Twitter
+        </span>
+      );
+    }
+    return (
+      <span className="px-2.5 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-semibold border border-amber-100 flex items-center gap-1.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Notes
+      </span>
+    );
   };
 
-return (
-    // Added: h-[450px], flex, flex-col
-    <div className="p-4 bg-white border border-gray-200 w-72 min-h-48 flex flex-col justify-between rounded-xl shadow-sm overflow-hidden">
-
-      {/* Header - Fixed height */}
-      <div className="flex justify-between items-center h-8 shrink-0">
-        <div className="flex items-center text-md">
-          <div className="pr-2">
-            {getIcon() && <img src={getIcon()} className="w-5 h-5" />}
-          </div>
-          <div className="font-semibold truncate w-40">
+  return (
+    <div className="p-5 bg-white border border-gray-100 w-full min-w-[280px] max-w-sm min-h-[220px] flex flex-col justify-between rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 group">
+      
+      {/* Header */}
+      <div className="flex justify-between items-start mb-3 gap-2">
+        <div className="flex flex-col gap-1.5">
+          {getTypeBadge()}
+          <h3 className="font-bold text-gray-800 text-base line-clamp-1 group-hover:text-blue-600 transition">
             {title}
-          </div>
+          </h3>
         </div>
 
-        <div className="flex items-center">
-          <div className="pr-2 text-gray-500">
-            <a href={link} target="_blank" rel="noreferrer">
-              <ShareIcons />
+        {/* Action icons */}
+        <div className="flex items-center gap-1">
+          {link && (
+            <a
+              href={link}
+              target="_blank"
+              rel="noreferrer"
+              className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+              title="Open link"
+            >
+              {/* <ShareIcons /> */}
             </a>
-          </div>
-          <div onClick={deleteContent} className="text-gray-500 cursor-pointer">
-            <DeleteIcon />
-          </div>
+          )}
+
+
+         {!isShared && (
+           <button
+             onClick={deleteContent}
+             className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+             title="Delete item"
+           >
+             <DeleteIcon />
+          </button>
+         )}
         </div>
       </div>
 
-      {/* Content Area - Scrollable */}
-      <div className="pt-3 flex-1 overflow-auto rounded-xl" >
-        {type === "Youtube" && (
+      {/* Content Area */}
+      <div className="my-2 flex-1 overflow-hidden rounded-xl bg-gray-50/50 p-1">
+        {(type === "Youtube" || type === "youtube") && link && (
           <iframe
-            className="w-full rounded-xl"
-            height="200"
+            className="w-full rounded-xl aspect-video"
             src={
               link.includes("youtu.be")
                 ? `https://www.youtube.com/embed/${link.split("youtu.be/")[1].split("?")[0]}`
@@ -78,30 +112,23 @@ return (
           ></iframe>
         )}
 
-        {/* Twitter */}
-
-         {type === "Twitter" && (
-          <blockquote className="twitter-tweet">
+        {(type === "Twitter" || type === "twitter") && link && (
+          <blockquote className="twitter-tweet text-xs max-h-48 overflow-y-auto">
             <a href={link.replace("x.com", "twitter.com")}></a>
           </blockquote>
         )}
 
-        {type === "Notes" && (
-            <div className="text-left text-gray-700 overflow-auto h-full whitespace-pre-wrap break-words">
-            
-            {notes}
-    
-        </div>
+        {(type === "Notes" || type === "note" || !link) && (
+          <div className="p-3 text-sm text-gray-600 overflow-y-auto max-h-36 whitespace-pre-wrap break-words leading-relaxed font-normal">
+            {notes || "No notes attached."}
+          </div>
         )}
-
       </div>
 
-         {/* Footer - Date */}
-<div className="flex justify-start mt-4 bottom-0">
-  <p className="text text-gray-400">
-    Added on {new Date(createdAt).toLocaleDateString("en-GB")}
-  </p>
-</div>
+      {/* Footer - Date */}
+      <div className="pt-3 border-t border-gray-100 flex justify-between items-center text-xs text-gray-400 font-medium">
+        <span>Added {createdAt ? new Date(createdAt).toLocaleDateString("en-GB") : "Recently"}</span>
+      </div>
     </div>
   );
 }

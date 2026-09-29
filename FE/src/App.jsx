@@ -11,6 +11,7 @@ import MainDashboard from "./pages/MainDashboard"
 import VerifyEmail from "./pages/VerifyEmail"
 import { ProtectedRoute } from "./components/ProtectedRoute"
 import Home from "./pages/Home"
+import ShareBrain from "./pages/ShareBrain"
 
 function App() {
   
@@ -25,9 +26,9 @@ function App() {
           <Route path= "/" element={<Home/>} />
         <Route path="/signup" element={<Signup/>} />
       <Route path="/signin" element={<Signin/>} />
-        <Route path="/verify-Email" element={<VerifyEmail/>} />
+        <Route path="/verify-email" element={<VerifyEmail/>} />
         <Route path = "/MainDashboard" element = {<ProtectedRoute> <MainDashboard/> </ProtectedRoute>}/> 
-        {/* <Route path="/share/:shareId" element={<SharedBrain />} /> */}
+        <Route path="/share/:hash" element={<ShareBrain />} />
 
      </Routes>
     </BrowserRouter>

@@ -1,36 +1,41 @@
 import { useContext } from "react";
 import { AppContext } from "../context/AppContext";
 
-
 export function SidebarItems({ icon, title, type }) {
-
-   const { filter ,setfilter } = useContext(AppContext)
+  const { filter, setfilter } = useContext(AppContext);
+  const isActive = filter === type;
 
   return (
-    <div 
-    onClick={ () =>setfilter(type)}
-     className={`group flex items-center py-3 px-4 rounded-xl cursor-pointer
-    ${filter === type ? "bg-blue-100 text-blue-600" : "text-gray-600"} `}> 
-
-{/* //  className="group flex items-center py-3 px-4 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl cursor-pointer transition-all duration-300 ease-in-out */}
-
-     
-  
-      
+    <div
+      onClick={() => setfilter(type)}
+      className={`group flex items-center py-2.5 px-3.5 rounded-xl cursor-pointer transition-all duration-200 ${
+        isActive
+          ? "bg-blue-600 text-white font-semibold shadow-sm shadow-blue-500/30"
+          : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+      }`}
+    >
       {/* Icon Container */}
-      <div  className="pr-4 transition-transform duration-300 group-hover:scale-110">
-        <img 
-          src={icon} 
-          className="w-5 h-5 opacity-80 group-hover:opacity-100" 
-          alt={`${title} icon`} 
-        />
-      </div>
+      {icon ? (
+        <div className="pr-3 transition-transform duration-200 group-hover:scale-110">
+          <img
+            src={icon}
+            className={`w-4 h-4 ${isActive ? "brightness-200" : "opacity-75 group-hover:opacity-100"}`}
+            alt={`${title} icon`}
+          />
+          
+        </div>
+      ) : (
+        <div className="pr-3">
+          <svg className={`w-4 h-4 ${isActive ? "text-white" : "text-slate-400 group-hover:text-white"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
+          </svg>
+        </div>
+      )}
 
       {/* Title */}
-      <div className="font-medium">
+      <div className="text-sm font-medium tracking-wide">
         {title}
       </div>
-      
     </div>
   );
 }

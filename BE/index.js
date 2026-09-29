@@ -18,7 +18,7 @@ app.use(express.json())
 app.use(cookieParser())
 
 const allowedOrigins = [
-    "http://localhost:5173",
+    "http://localhost:5175",
   "https://brainly-1-spcw.onrender.com"   
 ]
 

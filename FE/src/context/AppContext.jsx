@@ -33,18 +33,20 @@ export const AppContextProvider= ({children})=>{
 
 
 
-    const getUserData = async ()=> {
-       try{
-      const {data} = await axios.get(backendUrl + '/api/v1/data')
+  const getUserData = async () => {
+    try {
+      axios.defaults.withCredentials = true;
+      const { data } = await axios.get(backendUrl + '/api/v1/data');
 
-    data.success ? setUserData(data.userData) : toast.error(error.message)
-
+      if (data.success) {
+        setUserData(data.userData);
+      } else {
+        toast.error(data.message || "Failed to get user data");
+      }
+    } catch (error) {
+      toast.error(error.message);
     }
-  
-  catch(error){
-         toast.error(error.message)
-  }
-}
+  };
 
   useEffect(()=>{
     getAuthState();

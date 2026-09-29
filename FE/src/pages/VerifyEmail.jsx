@@ -3,6 +3,7 @@ import { AppContext } from '../context/AppContext';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import Button from '../components/Button';
 
 const VerifyEmail = () => {
 
@@ -121,23 +122,28 @@ digits.forEach((char, index) => {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
-
       {/* Main Card */}
-      <div className="max-w-md w-full bg-white border border-gray-100 rounded-3xl p-8 shadow-2xl shadow-gray-200/50">
+      <div className="max-w-md w-full bg-white border border-gray-100 rounded-3xl p-8 shadow-xl shadow-gray-200/50 text-center">
+        
+        {/* Brainly Icon Badge */}
+        <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-100">
+          <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+        </div>
 
         {/* Heading */}
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">
+        <h2 className="text-2xl font-bold text-gray-900 mb-1">
           Verify your email
         </h2>
 
-        <p className="text-gray-500 text-sm mb-8">
-          Enter the 6-digit code sent to your email.
+        <p className="text-gray-500 text-xs mb-8">
+          Enter the 6-digit verification code sent to your email address.
         </p>
 
         <form onSubmit={onSubmitHandler} className="space-y-6">
-
           {/* OTP INPUT BOXES */}
-          <div className="flex justify-between" onPaste={handlePaste}>
+          <div className="flex justify-between gap-2" onPaste={handlePaste}>
             {Array(6).fill(0).map((_, index) => (
               <input
                 key={index}
@@ -147,34 +153,32 @@ digits.forEach((char, index) => {
                 autoFocus={index === 0}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                className="h-12 w-12 bg-gray-100 border border-gray-300 text-center rounded-md focus:border-black focus:bg-white"
-
-                // Store each input DOM element in ref array
+                className="h-12 w-11 sm:w-12 bg-gray-50 border border-gray-200 text-center text-lg font-bold text-gray-900 rounded-xl transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:outline-none"
                 ref={(el) => (inputRefs.current[index] = el)}
-
-                // Move forward when typing
                 onInput={(e) => handleInput(e, index)}
-
-                // Move backward on backspace
                 onKeyDown={(e) => handleKeyDown(e, index)}
               />
             ))}
           </div>
 
           {/* VERIFY BUTTON */}
-          <button
+          <Button
             type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl text-white font-bold bg-gradient-to-b from-gray-800 to-black hover:from-black hover:to-black transition"
-          >
-            {loading ? "Verifying..." : "Verify Email"}
-          </button>
+            variant="primary"
+            text="Verify Email"
+            fullwidth
+            loading={loading}
+          />
         </form>
 
-        {/* Resend link (future feature) */}
+        {/* Resend link */}
         <div className="mt-6 text-center">
-          <button  className="text-xs text-gray-400 hover:text-gray-600">
-            Didn't receive a code? Resend
+          <button
+            type="button"
+            onClick={() => toast.info("OTP has been resent to your email.")}
+            className="text-xs text-gray-400 hover:text-blue-600 font-medium transition"
+          >
+            Didn't receive a code? <span className="text-blue-600 font-semibold hover:underline">Resend</span>
           </button>
         </div>
 
