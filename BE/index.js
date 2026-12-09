@@ -19,11 +19,14 @@ app.use(cookieParser())
 
 const allowedOrigins = [
     "http://localhost:5175",
-  "https://brainly-1-spcw.onrender.com"   
+    "http://localhost:5173",
+    "https://brainly-1-spcw.onrender.com"
 ]
 
 app.use(cors({
   origin: function (origin, callback) {
+
+
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
